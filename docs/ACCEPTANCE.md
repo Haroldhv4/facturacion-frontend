@@ -43,4 +43,8 @@ Artefactos reproducibles: `coverage/index.html`, `coverage/coverage-summary.json
 
 ## Publicación
 
-Código preparado en rama `feat/erp-frontend`, con commits descriptivos y sin force-push. Al iniciar, el repositorio estaba vacío. La revisión automática rechazó el push de un README inicial a main por la preferencia del usuario de usar PR. La rama de trabajo se publica por separado; crear la base main y abrir PR requiere resolver esa restricción explícitamente. No se afirmará que existe PR o protección hasta verificarlo. El resultado remoto de Actions se informará por separado de la evidencia local.
+Código publicado en rama `feat/erp-frontend`, con commits descriptivos y sin force-push. [PR #1](https://github.com/Haroldhv4/facturacion-frontend/pull/1) abierto contra `main`, sin fusionar. El usuario autorizó explícitamente inicializar main con el README base después del rechazo preventivo de la revisión automática.
+
+`main` es la rama predeterminada. Protección aplicada y verificada: PR obligatorio, control `quality` con actualización estricta, conversaciones resueltas, administradores incluidos, force-push y borrado bloqueados. No se exige un aprobador adicional (repositorio individual); la revisión del PR sigue disponible.
+
+Actions está configurado y ejecuta controles remotos. La evidencia local anterior está cerrada; consultar los checks del PR para el resultado del último commit remoto. No se infiere CI aprobado a partir de pruebas locales.
