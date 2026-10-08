@@ -371,7 +371,9 @@ main#main {
   margin: 0;
 }
 .welcome-symbol {
-  font: 800 145px Manrope;
+  font:
+    800 145px Manrope,
+    sans-serif;
   color: #346c49;
   position: relative;
   padding-right: 60px;
@@ -431,7 +433,9 @@ main#main {
 }
 .metric strong {
   display: block;
-  font: 700 29px Manrope;
+  font:
+    700 29px Manrope,
+    sans-serif;
   margin: 18px 0 12px;
   letter-spacing: -1px;
 }
