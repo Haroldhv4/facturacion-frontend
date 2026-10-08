@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+contracts
+src/api/generated.ts
+playwright-report
+test-results
