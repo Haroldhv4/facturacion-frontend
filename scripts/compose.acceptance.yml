@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_DB: acceptance
+      POSTGRES_USER: acceptance
+      POSTGRES_PASSWORD: ${ACCEPTANCE_DB_PASSWORD:?Ephemeral password required}
+    volumes:
+      - acceptance_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acceptance -d acceptance"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  backend:
+    build:
+      context: ${ACCEPTANCE_BACKEND_CONTEXT:?Backend checkout required}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/acceptance
+      DB_USERNAME: acceptance
+      DB_PASSWORD: ${ACCEPTANCE_DB_PASSWORD:?Ephemeral password required}
+      APP_BOOTSTRAP_ENABLED: "true"
+      APP_BOOTSTRAP_EMAIL: acceptance@example.test
+      APP_BOOTSTRAP_NAME: Synthetic acceptance
+      APP_BOOTSTRAP_PASSWORD: ${ACCEPTANCE_PASSWORD:?Ephemeral password required}
+      APP_CORS_ALLOWED_ORIGINS: ${ACCEPTANCE_FRONTEND_URL:?Isolated frontend URL required}
+      SRI_NETWORK_ENABLED: "false"
+      SRI_PRODUCTION_ENABLED: "false"
+      SRI_WORKER_ENABLED: "false"
+      SRI_ENCRYPTION_KEY: ""
+    ports:
+      - "127.0.0.1:${ACCEPTANCE_API_PORT:?Isolated API port required}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  acceptance_db:

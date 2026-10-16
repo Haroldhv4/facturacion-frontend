@@ -5,3 +5,4 @@ contracts
 src/api/generated.ts
 playwright-report
 test-results
+acceptance-results

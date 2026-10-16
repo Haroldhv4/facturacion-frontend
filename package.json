@@ -16,7 +16,8 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "generate": "node scripts/contracts.mjs && openapi-typescript contracts/openapi.json -o src/api/generated.ts"
+    "generate": "node scripts/contracts.mjs && openapi-typescript contracts/openapi.json -o src/api/generated.ts",
+    "e2e:real": "playwright test --config playwright.real.config.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -29,6 +30,7 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.36.0",
     "@playwright/test": "^1.55.0",
     "@testing-library/jest-dom": "^6.9.0",

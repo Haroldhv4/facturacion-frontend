@@ -9,6 +9,7 @@ export default ts.config(
       "src/api/generated.ts",
       "playwright-report/**",
       "test-results/**",
+      "acceptance-results/**",
     ],
   },
   js.configs.recommended,

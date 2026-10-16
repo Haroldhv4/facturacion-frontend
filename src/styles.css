@@ -246,7 +246,7 @@ input[type="checkbox"] {
 .workspace-label {
   font-size: 9px;
   letter-spacing: 1.1px;
-  color: #6e9a85;
+  color: #a4c4b3;
   margin: 0 12px 15px;
 }
 .sidebar nav a {
@@ -267,7 +267,7 @@ input[type="checkbox"] {
   font:
     10px "DM Sans",
     sans-serif;
-  color: #799e8c;
+  color: #a4c4b3;
   letter-spacing: 1px;
   text-transform: uppercase;
   margin: 27px 13px 10px;
@@ -286,7 +286,7 @@ input[type="checkbox"] {
 .sidebar-foot small {
   display: block;
   font-size: 9px;
-  color: #80a18f;
+  color: #a4c4b3;
   margin-top: 8px;
 }
 .live-dot {
