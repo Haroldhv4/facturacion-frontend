@@ -125,8 +125,11 @@ export function Workspace({
   const [pending, setPending] = useState<{
     url: string;
     body: Record<string, unknown>;
+    context: Record<string, unknown>;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [formEpoch, setFormEpoch] = useState(0);
+  const [saved, setSaved] = useState<unknown>();
   const lock = useRef(false);
   const intent = useRef<{ fingerprint: string; id: string } | null>(null);
   const qc = useQueryClient();
@@ -188,7 +191,18 @@ export function Workspace({
     enabled: !!query,
     retry: false,
   });
+  if (op.operationId === "createBranch" && formSchema.properties?.code) {
+    formSchema.properties.code = {
+      ...formSchema.properties.code,
+      title: "Código de establecimiento SRI",
+      description:
+        "Tres dígitos, por ejemplo 001. Conserva los ceros iniciales. No existe un código interno separado en el backend.",
+      inputMode: "numeric",
+      maxLength: 3,
+    };
+  }
   function prepare(v: Record<string, unknown>) {
+    if (lock.current || busy || pending) return;
     setError(undefined);
     setNotice("");
     if (
@@ -265,7 +279,13 @@ export function Workspace({
         intent.current = { fingerprint, id: crypto.randomUUID() };
       body.requestId = intent.current.id;
     }
-    setPending({ url, body });
+    setPending({
+      url,
+      body,
+      context: Object.fromEntries(
+        params.filter((p) => p.in === "path").map((p) => [p.name, v[p.name]]),
+      ),
+    });
   }
   async function download(url: string) {
     setBusy(true);
@@ -296,8 +316,32 @@ export function Workspace({
         ...(raw ? { body: JSON.stringify(pending.body) } : {}),
       });
       setNotice("Operación completada correctamente.");
-      if (data && typeof data === "object")
-        setSelection(data as Record<string, unknown>);
+      setSaved(data);
+      if (action.method === "post") {
+        setSelection(pending.context);
+        setFormEpoch((n) => n + 1);
+      } else if (data && typeof data === "object") {
+        setSelection({ ...selection, ...(data as Record<string, unknown>) });
+      }
+      const listing = paths[action.path]?.get;
+      if (listing && action.method === "post") {
+        const u = new URL(pending.url, "http://local");
+        let complete = true;
+        for (const p of listing.parameters || []) {
+          if (p.in !== "query") continue;
+          const value =
+            p.name === "branchId"
+              ? branch
+              : p.name === "page"
+                ? 0
+                : p.name === "size"
+                  ? 20
+                  : pending.body[p.name];
+          if (value != null) u.searchParams.set(p.name, String(value));
+          else if (p.required) complete = false;
+        }
+        if (complete) setQuery({ url: u.pathname + u.search, page: 0 });
+      }
       setPending(null);
       intent.current = null;
       await qc.invalidateQueries();
@@ -333,8 +377,11 @@ export function Workspace({
             accessible(a) && (
               <button
                 key={i}
+                disabled={busy}
                 className={index === i ? "selected" : ""}
                 onClick={() => {
+                  if (busy) return;
+                  setSaved(undefined);
                   setIndex(i);
                   if (
                     [
@@ -380,7 +427,7 @@ export function Workspace({
           <Certificate path={action.path.replace("{company}", company)} />
         ) : (
           <SchemaForm
-            key={index + JSON.stringify(selection)}
+            key={index + ":" + formEpoch + JSON.stringify(selection)}
             schema={formSchema}
             defaults={defaults}
             onSubmit={prepare}
@@ -398,6 +445,11 @@ export function Workspace({
       <div role="status" className={notice ? "success" : ""}>
         {notice}
       </div>
+      {saved != null && !query && (
+        <section className="panel" aria-label="Registro actualizado">
+          <Results data={saved} />
+        </section>
+      )}
       {query && (
         <section className="panel results">
           {result.isFetching ? (
@@ -511,10 +563,14 @@ function Certificate({ path }: { path: string }) {
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const uploadLock = useRef(false);
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault();
+        if (uploadLock.current) return;
+        setError(undefined);
+        setDone(false);
         const form = e.currentTarget;
         const data = new FormData(form);
         const file = data.get("file") as File;
@@ -526,6 +582,7 @@ function Certificate({ path }: { path: string }) {
           setError(new Error("La carga del certificado requiere HTTPS."));
           return;
         }
+        uploadLock.current = true;
         setBusy(true);
         try {
           await request(path, { method: "PUT", body: data });
@@ -534,6 +591,7 @@ function Certificate({ path }: { path: string }) {
         } catch (err) {
           setError(err);
         } finally {
+          uploadLock.current = false;
           setBusy(false);
         }
       }}

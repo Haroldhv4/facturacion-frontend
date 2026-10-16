@@ -1,6 +1,9 @@
 import spec from "../contracts/openapi.json";
 import { z } from "zod";
 export type Schema = {
+  title?: string;
+  description?: string;
+  inputMode?: "numeric";
   type?: string;
   format?: string;
   $ref?: string;
@@ -47,7 +50,9 @@ export function validator(raw: Schema): z.ZodType {
         ? validator(v)
         : z.preprocess(
             (x) =>
-              x === "" || (typeof x === "number" && Number.isNaN(x))
+              x == null ||
+              x === "" ||
+              (typeof x === "number" && Number.isNaN(x))
                 ? undefined
                 : x,
             validator(v).optional(),

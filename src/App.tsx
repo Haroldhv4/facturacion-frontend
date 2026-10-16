@@ -115,6 +115,7 @@ function Login() {
 function Shell() {
   const [company, setCompany] = useState("");
   const [branch, setBranch] = useState("");
+  const [branchDraft, setBranchDraft] = useState("");
   const [branchPage, setBranchPage] = useState(0);
   const [dark, setDark] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -144,6 +145,7 @@ function Shell() {
     qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "companies" });
     setCompany(value);
     setBranch("");
+    setBranchDraft("");
     setBranchPage(0);
     navigate("/");
   };
@@ -202,6 +204,7 @@ function Shell() {
           <button
             className="icon mobile-menu"
             aria-label="Abrir navegación"
+            aria-expanded={menu}
             onClick={() => setMenu(!menu)}
           >
             <Menu size={21} />
@@ -225,27 +228,52 @@ function Shell() {
           <label className="sr-only" htmlFor="branch">
             Sucursal
           </label>
-          <select
-            id="branch"
-            value={branch}
-            onChange={(e) => {
-              void qc.cancelQueries();
-              setBranch(e.target.value);
-            }}
-          >
-            <option value="">Seleccionar sucursal</option>
-            {branches.data?.content
-              .filter((b) => b.status === "ACTIVE")
-              .map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.code} · {b.name}
-                </option>
-              ))}
-          </select>
+          {permissions.includes("branch:read") ? (
+            <select
+              id="branch"
+              value={branch}
+              onChange={(e) => {
+                void qc.cancelQueries();
+                setBranch(e.target.value);
+              }}
+            >
+              <option value="">Seleccionar sucursal</option>
+              {branches.data?.content
+                .filter((b) => b.status === "ACTIVE")
+                .map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.code} · {b.name}
+                  </option>
+                ))}
+            </select>
+          ) : (
+            <input
+              id="branch"
+              placeholder="UUID de sucursal asignada"
+              aria-label="Sucursal"
+              title="Introduce el UUID de tu sucursal asignada y sal del campo. Tu rol no permite listar sucursales; el servidor verifica la asignación."
+              value={branchDraft}
+              onChange={(e) => {
+                setBranchDraft(e.target.value);
+                setBranch("");
+              }}
+              onBlur={() => {
+                if (
+                  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+                    branchDraft,
+                  )
+                ) {
+                  void qc.cancelQueries();
+                  setBranch(branchDraft);
+                }
+              }}
+            />
+          )}
           {branches.data && branches.data.totalElements > 100 && (
             <button
               onClick={() => {
                 setBranch("");
+                setBranchDraft("");
                 setBranchPage(
                   (branchPage + 1) * 100 >= branches.data!.totalElements
                     ? 0

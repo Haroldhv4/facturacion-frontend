@@ -1,5 +1,5 @@
 import { ReferenceInput } from "./References";
-import { useState } from "react";
+import { useState, useRef, useId } from "react";
 import { useForm, FormProvider, useFormContext } from "react-hook-form";
 import { label, enumLabels, resolve, validator, type Schema } from "./model";
 function Field({
@@ -12,6 +12,7 @@ function Field({
   required?: boolean;
 }) {
   const s = resolve(schema);
+  const descriptionId = useId();
   const {
     register,
     formState: { errors },
@@ -26,9 +27,11 @@ function Field({
     setCount(count - 1);
   };
   const leaf = name.split(".").pop()!;
-  const title = /^\d+$/.test(leaf)
-    ? `${s.type === "object" ? "Línea" : label(name.split(".")[0])} ${Number(leaf) + 1}`
-    : label(leaf);
+  const title =
+    s.title ||
+    (/^\d+$/.test(leaf)
+      ? `${s.type === "object" ? "Línea" : label(name.split(".")[0])} ${Number(leaf) + 1}`
+      : label(leaf));
   const error = name.split(".").reduce<any>((a, k) => a?.[k], errors);
   if (s.type === "object")
     return (
@@ -109,6 +112,8 @@ function Field({
                       ? "password"
                       : "text"
           }
+          inputMode={s.inputMode}
+          aria-describedby={s.description ? descriptionId : undefined}
           step="any"
           autoComplete={/password/i.test(name) ? "new-password" : "off"}
           aria-invalid={!!error}
@@ -116,6 +121,7 @@ function Field({
           maxLength={s.maxLength}
         />
       )}{" "}
+      {s.description && <small id={descriptionId}>{s.description}</small>}
       {error?.message && <small role="alert">{String(error.message)}</small>}
     </label>
   );
@@ -129,10 +135,11 @@ export function SchemaForm({
 }: {
   schema: Schema;
   defaults?: Record<string, unknown>;
-  onSubmit: (v: Record<string, unknown>) => void;
+  onSubmit: (v: Record<string, unknown>) => void | Promise<void>;
   busy?: boolean;
   submit?: string;
 }) {
+  const submitting = useRef(false);
   const form = useForm({
     defaultValues: defaults || {},
     shouldUnregister: true,
@@ -141,7 +148,8 @@ export function SchemaForm({
   return (
     <FormProvider {...form}>
       <form
-        onSubmit={form.handleSubmit((v) => {
+        onSubmit={form.handleSubmit(async (v) => {
+          if (busy || submitting.current) return;
           for (const [key, value] of Object.entries(s.properties || {})) {
             if (resolve(value).type === "array" && v[key] === undefined)
               v[key] = [];
@@ -157,7 +165,12 @@ export function SchemaForm({
             );
             return;
           }
-          onSubmit(result.data as Record<string, unknown>);
+          submitting.current = true;
+          try {
+            await onSubmit(result.data as Record<string, unknown>);
+          } finally {
+            submitting.current = false;
+          }
         })}
       >
         <div className="form-grid">

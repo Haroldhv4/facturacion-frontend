@@ -55,3 +55,20 @@ describe("contratos y permisos", () => {
     expect(allowed(a, ["user:manage"])).toBe(true);
   });
 });
+it("acepta null del backend solo en propiedades opcionales", () => {
+  const schema = {
+    type: "object",
+    required: ["name"],
+    properties: {
+      name: { type: "string" },
+      address: { type: "string", maxLength: 300 },
+    },
+  };
+  expect(validator(schema).parse({ name: "Sucursal", address: null })).toEqual({
+    name: "Sucursal",
+    address: undefined,
+  });
+  expect(
+    validator(schema).safeParse({ name: null, address: null }).success,
+  ).toBe(false);
+});
