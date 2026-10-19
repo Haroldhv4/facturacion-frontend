@@ -2,7 +2,7 @@
 
 Frontend React/TypeScript para el backend privado `Haroldhv4/facturacion-backend`. Interfaz en español, multiempresa/multisucursal, USD, modo claro/oscuro y consultas reales. Los datos de prueba viven exclusivamente en las suites.
 
-**Entrega de desarrollo, no aceptación productiva.** El backend requiere configuración y una aceptación HTTP pendiente en una instancia propia. No se afirma homologación SRI.
+**Entrega de desarrollo, no aceptación productiva.** La aceptación HTTP automatizada usa una instancia desechable propia de backend/PostgreSQL. No se afirma homologación SRI.
 
 ## Iniciar
 
@@ -25,7 +25,14 @@ npm run e2e
 npm run build
 ```
 
-GitHub Actions reproduce estos controles y publica evidencias. Los E2E usan HTTP interceptado; no sustituyen pruebas con PostgreSQL/Spring ni SRI.
+GitHub Actions reproduce estos controles y publica evidencias. npm run e2e mantiene
+HTTP interceptado. La suite HTTP real está separada y usa Docker con PostgreSQL:
+
+    .\scripts\acceptance-full.ps1 -BackendPath ..\facturacion-backend
+
+Ver [aceptación integral Windows](docs/ACCEPTANCE-FULL.md) y
+[auditoría funcional, matriz y resultados](docs/AUDIT-FUNCTIONAL-2026-10-16.md).
+No utiliza SRI externo ni certificados reales.
 
 ## Documentación
 

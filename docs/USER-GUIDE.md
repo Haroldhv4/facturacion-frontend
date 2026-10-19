@@ -12,3 +12,10 @@
 10. Mi cuenta permite sesiones, cambio de contraseña e invitaciones recibidas. Cambiar contraseña o revocar todas las sesiones vuelve al login. El cierre local elimina tokens incluso si la red impide confirmar revocación remota.
 
 El botón de tema cambia entre claro y oscuro. Tab permite recorrer controles; Escape cierra confirmaciones cuando no hay operación en curso. En móvil, abre la navegación con el botón de menú.
+
+Después de una alta correcta, los campos quedan limpios y la colección se actualiza
+cuando dispone de consulta compatible. Un error conserva los valores. Al editar se
+mantienen contexto e identificador y se carga la nueva versión del servidor.
+El código de establecimiento SRI tiene tres dígitos (001); no hay código interno separado.
+Si tu rol permite operar pero no listar sucursales, introduce el UUID asignado en la
+barra superior y sal del campo. El servidor comprobará tu asignación.

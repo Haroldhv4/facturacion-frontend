@@ -1,5 +1,7 @@
 # Informe de aceptación — 7 de octubre de 2026 (Ecuador)
 
+> Informe histórico. La auditoría del 16 de octubre con HTTP real, cobertura actual y defectos está en [AUDIT-FUNCTIONAL-2026-10-16.md](AUDIT-FUNCTIONAL-2026-10-16.md).
+
 ## Alcance verificable
 
 Se entrega un frontend de desarrollo sobre contratos reales, no una certificación de producto listo para producción. Backend auditado: `c50c3f99a00fe1d48f931d255d356355b720e445`. Se conservó el repositorio backend sin cambios. Los 101 tests Java son evidencia reportada por el backend; no se reejecutaron aquí.

@@ -27,10 +27,13 @@ En PowerShell, usa `npm.cmd`/`npx.cmd` si las políticas de ejecución bloquean 
 
 Actualiza el export original solo tras auditar el cambio del backend. Ejecuta `npm run generate`; revisa el diff, las correcciones locales y la matriz. CI exige que la regeneración no deje diferencias. No reemplazar a ciegas los DTO normalizados mientras siga existiendo la colisión Request.
 
-## Aceptación HTTP real pendiente
+## Aceptación HTTP integral
 
-El archivo del backend se llama `compose.yml`. Sigue su README, usa un nombre de proyecto Compose, volumen y puertos nuevos (por ejemplo API 18080 y DB 55432) para no tocar datos existentes. Crea credenciales temporales fuera de Git mediante entrada segura. Habilita bootstrap solo para la primera identidad y retíralo después. Configura CORS para el frontend y `VITE_API_URL=http://localhost:18080`.
+Ejecuta desde el frontend:
 
-Ejecuta los scripts de aceptación del backend y valida en el frontend: empresa/sucursal, roles de escritura y lectura, clientes/proveedores, catálogo, ajustes, compra/confirmación/recepción, venta/confirmación/pago, filtros, cambio de contexto, refresh, conflictos y logout. SRI debe permanecer en pruebas con red y producción desactivadas salvo una aceptación externa expresamente preparada. Nunca uses certificados ni datos tributarios reales en estas pruebas.
+    .\scripts\acceptance-full.ps1 -BackendPath ..\facturacion-backend
 
-Los E2E entregados interceptan HTTP intencionalmente. Aprobarlos no demuestra persistencia PostgreSQL, reglas Spring, CORS real, XML firmado ni aceptación SRI. No se encontró Docker ni PostgreSQL local en el entorno de esta entrega; no se alteró una instalación existente.
+El script no reutiliza el Compose ni el volumen de desarrollo. Genera proyecto,
+credenciales y puertos propios; ejecuta las tres suites y limpia su proyecto incluso
+ante fallos. Requisitos, variables, evidencias y limitaciones:
+[ACCEPTANCE-FULL.md](ACCEPTANCE-FULL.md).

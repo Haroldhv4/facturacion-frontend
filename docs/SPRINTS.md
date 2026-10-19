@@ -13,7 +13,7 @@ No se presenta una iteración como aceptación productiva. El estado implementad
 
 ## Pendientes priorizados
 
-- P0: aceptación HTTP con backend propio y PostgreSQL desechable; no hay Docker disponible en este entorno.
+- Sprint 6: aceptación HTTP implementada con entorno desechable; evidencia y criterios en AUDIT-FUNCTIONAL-2026-10-16.md.
 - P0: aceptación oficial SRI fuera del frontend; no usar datos/certificados productivos en QA.
 - P1: asistentes comerciales específicos y cobertura de interacción de todas las acciones administrativas.
 - P1: listado de empresas inactivas y asignaciones por sucursal requiere mejora contractual; administración por UUID disponible.
@@ -23,3 +23,16 @@ No se presenta una iteración como aceptación productiva. El estado implementad
 - Bloqueado por backend: recuperación por correo, notificaciones de invitación, homologación tributaria/regímenes especiales.
 
 No se simulan estos pendientes en la aplicación. Fixtures solo están en pruebas y nunca se activan con una variable de producción.
+
+## Sprint 6 — auditoría funcional automatizada
+
+Objetivo: reproducir la aceptación Windows sin datos de desarrollo ni dependencias SRI.
+Criterios: runner aislado con limpieza, unitarias/mocks/reales separados, persistencia
+verificada por HTTP, permisos y tenant, recorridos comerciales, errores de formulario,
+doble envío, accesibilidad, informes de fallos y matriz honesta de escenarios no cubiertos.
+La ejecución final y CI se registran en AUDIT-FUNCTIONAL-2026-10-16.md.
+
+Cierre local del sprint 6: aceptación completa aprobada el 16 de octubre y verificada
+documentalmente el 18; 31 unitarias, 20 E2E con mocks y 6 E2E HTTP real. Cobertura de líneas
+80,86 %. CI de código aprobada. PR #1 continúa abierto, sin fusión. Las exclusiones
+del informe permanecen explícitas, incluida la aceptación oficial SRI.

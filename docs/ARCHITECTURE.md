@@ -31,3 +31,17 @@ Interfaz española, USD/es-EC, fechas civiles de Ecuador (America/Guayaquil), te
 El directorio de sucursales no informa asignaciones operativas del usuario. Se muestran sucursales activas del directorio autorizado; el servidor puede responder 403 para una operación en una sucursal no asignada. No se interpreta branch:read como branch:all.
 
 La API de contextos solo lista empresas activas. El apartado de administración por UUID permite consultar settings y actualizar/reactivar una empresa inactiva; el backend verifica company:write. El usuario debe conservar su identificador porque no existe directorio de empresas inactivas.
+
+## ADR 005: aceptación HTTP aislada y ciclo de formularios
+
+scripts/acceptance-full.ps1 orquesta un Compose propio, PostgreSQL sin puerto host,
+backend loopback y Vite sin reutilización. E2E reales viven en e2e-real; no interceptan
+transporte. APIRequestContext prepara/verifica efectos y Playwright ejecuta formularios.
+Artefactos efímeros quedan fuera del repositorio. SRI externo queda desactivado.
+
+La selección para editar se distingue del borrador de alta. Una alta exitosa conserva
+solo parámetros de ruta, limpia campos y consulta la colección compatible. Edición
+combina respuesta/versiones y contexto. Error conserva borrador e intención idempotente.
+Los null opcionales del servidor se normalizan; obligatorios siguen siendo estrictos.
+Los roles sin branch:read pueden introducir UUID asignado; no adquieren permisos y
+el backend decide acceso. Un selector de asignaciones requiere contrato adicional.
