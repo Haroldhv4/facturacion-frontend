@@ -544,7 +544,7 @@ test.describe("Aceptación HTTP real @real", () => {
         accountingRequired: false,
         providerRuc: company.ruc,
         fiscalProfile: "GENERAL_NON_SPECIAL_NON_WITHHOLDING",
-        fiscalValidFrom: "2026-01-01",
+        fiscalValidFrom: day(),
       },
       "/configuration",
       "PUT",
