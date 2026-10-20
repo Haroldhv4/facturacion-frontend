@@ -631,9 +631,9 @@ export function Certificate({ path }: { path: string }) {
             return;
           }
           const form = e.currentTarget;
-          const data = new FormData(form);
-          const file = data.get("file");
-          if (!(file instanceof File) || !file.size || file.size > 1_000_000 ||
+          const file = (form.querySelector('input[name="file"]') as HTMLInputElement | null)
+            ?.files?.[0];
+          if (!file || !file.size || file.size > 1_000_000 ||
             !/\.(p12|pfx)$/i.test(file.name)) {
             setError(new Error("Selecciona un archivo .p12 o .pfx de máximo 1 MB."));
             return;
@@ -644,6 +644,8 @@ export function Certificate({ path }: { path: string }) {
             setError(new Error("La carga requiere HTTPS, excepto en localhost."));
             return;
           }
+          const data = new FormData(form);
+          data.set("file", file, file.name);
           uploadLock.current = true;
           setBusy(true);
           try {
