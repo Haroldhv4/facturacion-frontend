@@ -303,7 +303,7 @@ export function SriOperations({
           )}
         </>
       )}
-      {error && <ErrorBox error={error} />}
+      {error != null && <ErrorBox error={error} />}
       {notice && <p role="status" className="success">{notice}</p>}
     </section>
   );
