@@ -51,3 +51,38 @@ Este frontend no decide tarifas, régimen ni ambiente por inferencia. La primera
 configuración de empresa y establecimiento continúa siendo necesaria; las
 siguientes facturas reutilizan el perfil fiscal, las tarifas configuradas y
 el certificado guardado.
+
+## Consola SRI para comprobantes existentes — Sprint 8
+
+En **Facturación SRI → Firma y seguimiento SRI**, ingresar el UUID
+de la factura **existente** (no la clave de acceso) y abrir. Se muestran
+estado, ambiente, secuencia, clave, intentos y los últimos diagnósticos
+locales. Las acciones de lectura no contactan recepción SRI. `GENERATED`
+puede descargarse como XML; `SIGNED` después de la firma local;
+`AUTHORIZATION` y RIDE PDF únicamente para `AUTHORIZED`.
+
+`Firmar XML localmente` no remite SOAP. Si falta certificado vigente
+o se intenta usar un comprobante de otra sucursal o producción, la
+interfaz bloquea la operación, sin sustituir la validación definitiva
+del backend. La clave/contraseña del certificado no se guarda en el
+navegador. Una respuesta de error PKCS12 con encabezado permitido
+`CERTIFICATE_VALIDITY` se traduce a un mensaje comprensible, sin
+exponer contenido de respuesta, clave privada ni datos del titular.
+
+Las banderas `VITE_ENABLE_SRI_TEST_NETWORK` y
+`VITE_ENABLE_SRI_TEST_SUBMIT` son `false` por defecto. La primera
+habilita únicamente las **consultas explícitas** a autorización SRI;
+la segunda requiere ambas `true` y habilita el formulario de
+transmisión supervisada. El operador debe confirmar cada factura con
+su clave de acceso completa. Los intentos previos de procesamiento
+bloquean la primera transmisión por UI; atender el estado en el
+backend en vez de reemitir ni duplicar la clave. La barrera SRI del
+backend, incluida producción deshabilitada, sigue siendo independiente.
+
+**No se ha autorizado un comprobante con datos reales.** El PKCS12
+presentado en el ambiente del propietario caducó en 2025; el backend
+respondió correctamente con `CERTIFICATE_VALIDITY`. Corresponde
+obtener uno vigente del titular, verificar representación legal y
+revisar los datos tributarios del XML antes de cualquier firma oficial.
+Nunca alterar el reloj, saltar vigencia ni incluir claves en repositorio.
+
