@@ -53,6 +53,13 @@ documentalmente el 18; 31 unitarias, 20 E2E con mocks y 6 E2E HTTP real. Cobertu
 80,86 %. CI de código aprobada. PR #1 continúa abierto, sin fusión. Las exclusiones
 del informe permanecen explícitas, incluida la aceptación oficial SRI.
 
+**Control de permisos de GitHub:** la sincronización de tipos se realizó
+una vez mediante un workflow temporal en la rama del PR. Tras quedar
+`src/api/generated.ts` versionado y comprobado en CI, se retiró
+el workflow de autoescritura para no conservar permisos `contents:write`
+innecesarios. Los cambios futuros de contrato se generan con
+`npm run generate` y el CI de solo lectura obliga a verificar el diff.
+
 **CI final Sprint 8:** workflow
 [Frontend quality #71](https://github.com/Haroldhv4/facturacion-frontend/actions/runs/39375751602)
 en la rama `feat/sri-certificate-one-time`, revisión `4a5802e`:
@@ -96,8 +103,8 @@ Historias y entregables:
 - **FE-SRI-06:** traducir `CERTIFICATE_VALIDITY` sin exponer material
   criptográfico; eliminar formularios multipart no protegidos.
 - **FE-SRI-07:** actualizar especificación OpenAPI normalizada y tipos
-  TypeScript mediante workflow acotado a rama de desarrollo; pruebas
-  de permisos, firma, ambiente, descarga y errores.
+  TypeScript generados, con comprobación de reproducibilidad en CI;
+  pruebas de permisos, firma, ambiente, descarga y errores.
 - **FE-SRI-08:** actualizar matriz, instalación, criterios de aceptación,
   documentación Scrum y accesibilidad del panel responsive.
 
