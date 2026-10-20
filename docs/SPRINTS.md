@@ -1,5 +1,21 @@
 # Product backlog y sprints
 
+## Sprint 7 — Certificado electrónico: carga única por empresa (en revisión)
+
+Historia: como administrador de negocio quiero subir el PKCS12 y su clave una sola
+vez, conocer si está guardado y evitar sustituciones accidentales al facturar.
+
+Incremento: formulario existente reforzado con estado protegido por compañía,
+permiso sri:configure, reemplazo explícito, validación local de extensión/tamaño,
+navegación por empresas sin heredar la confirmación, HTTP limitado a loopback y
+HTTPS obligatorio fuera de localhost. Pruebas RTL/Vitest añadidas.
+[Contrato, riesgos y requisitos](SRI-CERTIFICATE-ONBOARDING.md).
+
+**Sin aceptación aún:** ejecutar lint, typecheck, Vitest, build y pruebas HTTP con
+el backend del PR #1 de facturacion-backend. No usar certificados legítimos ni SRI
+real en CI. El PR #2 es un borrador apilado sobre feat/erp-frontend.
+
+
 No se presenta una iteración como aceptación productiva. El estado implementado corresponde al código; ver ACCEPTANCE para evidencia ejecutada y límites.
 
 | Sprint | Backlog                                                             | Resultado                                                                              |
