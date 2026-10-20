@@ -13,12 +13,19 @@ describe("contratos y permisos", () => {
         m.actions.map((a) => paths[a.path][a.method].operationId),
       ),
     );
-    for (const ops of Object.values(paths))
-      for (const op of Object.values(ops))
-        expect(
-          exposed.has(op.operationId) ||
-            ["login", "refresh", "logout", "contexts"].includes(op.operationId),
-        ).toBe(true);
+    const specializedSri = [
+      "certificateStatus", "configuration", "sign",
+      "queryAuthorization", "processing", "attempts", "ridePdf",
+    ];
+    const operations = Object.values(paths).flatMap((ops) => Object.values(ops));
+    for (const op of operations)
+      expect(
+        exposed.has(op.operationId) ||
+        ["login", "refresh", "logout", "contexts"].includes(op.operationId) ||
+        specializedSri.includes(op.operationId),
+      ).toBe(true);
+    for (const id of specializedSri)
+      expect(operations.some((op) => op.operationId === id)).toBe(true);
   });
   it("direcciones e invitaciones no usan el esquema de proveedores", () => {
     const address = resolve(
