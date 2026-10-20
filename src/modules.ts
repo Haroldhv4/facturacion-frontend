@@ -264,9 +264,11 @@ export const modules: Module[] = definitions.map(
             )
               d = "branch";
             const permission =
-              opId === "createCompany" || !d
-                ? undefined
-                : `${d}:${d === "user" ? "manage" : method === "get" ? (opId === "settings" ? "write" : "read") : "write"}`;
+              (opId === "certificate" || opId === "config") && d === "sri"
+                ? "sri:configure"
+                : opId === "createCompany" || !d
+                  ? undefined
+                  : `${d}:${d === "user" ? "manage" : method === "get" ? (opId === "settings" ? "write" : "read") : "write"}`;
             return { title: names[opId] || opId, path, method, permission };
           }
       throw new Error(opId);
