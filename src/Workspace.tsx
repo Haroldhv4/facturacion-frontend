@@ -424,7 +424,7 @@ export function Workspace({
         {!accessible(action) ? (
           <p>No tienes permiso para esta operación.</p>
         ) : multipart ? (
-          <Certificate path={action.path.replace("{company}", company)} />
+          <Certificate key={company} path={action.path.replace("{company}", company)} />
         ) : (
           <SchemaForm
             key={index + ":" + formEpoch + JSON.stringify(selection)}
