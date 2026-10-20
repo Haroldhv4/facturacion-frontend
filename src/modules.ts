@@ -93,7 +93,7 @@ const definitions: [string, string, string, string, string, string[]][] = [
     "sri",
     "Facturación SRI",
     "Finanzas",
-    "Emisión, seguimiento y descarga de comprobantes.",
+    "Emisión de pruebas, firma offline, seguimiento y descarga autorizada.",
     "sri",
     [
       "list_1",
@@ -209,7 +209,7 @@ const names: Record<string, string> = {
   list_1: "Consultar facturas",
   issue: "Generar factura",
   get_3: "Detalle de factura",
-  process: "Procesar / consultar SRI",
+  process: "Firma y seguimiento SRI",
   artifact: "Descargar XML",
   ride: "Descargar RIDE",
   config: "Configurar emisión",
