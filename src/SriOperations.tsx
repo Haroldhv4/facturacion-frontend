@@ -225,7 +225,7 @@ export function SriOperations({
             Se han bloqueado las acciones.
           </p>}
           {certificate.isError && permissions.includes("sri:configure") && <ErrorBox error={certificate.error} />}
-          {validContext && (
+          {(
             <>
               <div className="sri-console-toolbar">
                 <button type="button" disabled={busy || !signReady}
@@ -244,14 +244,14 @@ export function SriOperations({
                 La firma local y la consulta de registros locales no requieren habilitarla.
               </p>}
               <div className="sri-console-toolbar">
-                <button type="button" disabled={busy} onClick={() => void download("GENERATED")}>XML generado</button>
-                <button type="button" disabled={busy || !signed} onClick={() => void download("SIGNED")}>XML firmado</button>
-                <button type="button" disabled={busy || record.status !== "AUTHORIZED"}
+                <button type="button" disabled={busy || !validContext} onClick={() => void download("GENERATED")}>XML generado</button>
+                <button type="button" disabled={busy || !validContext || !signed} onClick={() => void download("SIGNED")}>XML firmado</button>
+                <button type="button" disabled={busy || !validContext || record.status !== "AUTHORIZED"}
                   onClick={() => void download("AUTHORIZATION")}>Autorización XML</button>
                 <button type="button" disabled={busy || record.status !== "AUTHORIZED"}
                   onClick={() => void download("RIDE")}>RIDE autorizado PDF</button>
               </div>
-              {canSubmitSRI && record.status === "SIGNED" && record.attempts === 0 && write && (
+              {canSubmitSRI && validContext && record.status === "SIGNED" && record.attempts === 0 && write && (
                 <fieldset className="sri-console-submit">
                   <legend>Transmisión controlada al SRI de pruebas</legend>
                   <p>Requiere conexión SRI de pruebas habilitada en el backend,
