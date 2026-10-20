@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, vi } from "vitest";
@@ -35,7 +35,9 @@ it("carga un PKCS12 una sola vez desde localhost y luego muestra configurado", a
   const file = new File([new Uint8Array([1, 2, 3])], "firma.p12", { type: "application/x-pkcs12" });
   await userEvent.upload(screen.getByLabelText(/Certificado PKCS12/), file);
   await userEvent.type(screen.getByLabelText("Contraseña del certificado"), "clave-local-unica");
-  await userEvent.click(screen.getByRole("button", { name: "Guardar certificado cifrado" }));
+  const form = screen.getByRole("button", { name: "Guardar certificado cifrado" }).closest("form");
+  expect(form).not.toBeNull();
+  fireEvent.submit(form!);
   await waitFor(() => expect(screen.getByText(/Certificado configurado para esta empresa/)).toBeVisible());
   expect(fetcher.mock.calls.filter((call) => call[1]?.method === "PUT")).toHaveLength(1);
   const payload = fetcher.mock.calls.find((call) => call[1]?.method === "PUT")?.[1]?.body;
