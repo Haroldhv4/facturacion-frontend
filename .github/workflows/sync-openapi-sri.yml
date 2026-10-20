@@ -1,0 +1,39 @@
+name: Sincronizar tipos OpenAPI SRI
+on:
+  push:
+    branches:
+      - feat/sri-certificate-one-time
+    paths:
+      - "contracts/**"
+      - ".github/workflows/sync-openapi-sri.yml"
+permissions:
+  contents: write
+concurrency:
+  group: sync-openapi-sri-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.repository == 'Haroldhv4/facturacion-frontend'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate
+      - name: Contrato normalizado reproducible
+        run: git diff --exit-code -- contracts/openapi.json
+      - name: Guardar tipos generados en la rama de desarrollo
+        shell: bash
+        run: |
+          if ! git diff --quiet -- src/api/generated.ts; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/api/generated.ts
+            git commit -m "chore(frontend): sincronizar tipos OpenAPI generados SRI"
+            git push origin HEAD:feat/sri-certificate-one-time
+          fi
