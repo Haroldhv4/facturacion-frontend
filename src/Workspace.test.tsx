@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { it, expect, vi, afterEach } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -89,7 +89,7 @@ it("exige perfil fiscal explícito y rechaza configuraciones en producción desd
     screen.getByLabelText(/Perfil tributario del emisor/),
     "GENERAL_NON_SPECIAL_NON_WITHHOLDING",
   );
-  await userEvent.type(screen.getByLabelText(/Perfil fiscal verificado desde/), "2026-10-19");
+  fireEvent.change(screen.getByLabelText(/Perfil fiscal verificado desde/), { target: { value: "2026-10-19" } });
   await userEvent.click(screen.getByRole("button", { name: "Revisar operación" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/Producción está bloqueada/);
   expect(fetcher).not.toHaveBeenCalled();
