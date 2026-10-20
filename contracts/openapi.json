@@ -5932,64 +5932,6 @@
           }
         }
       },
-      "AddressRequest": {
-        "type": "object",
-        "required": [
-          "label",
-          "address",
-          "countryCode",
-          "active",
-          "version"
-        ],
-        "properties": {
-          "label": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "address": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 500
-          },
-          "city": {
-            "type": "string",
-            "maxLength": 150
-          },
-          "province": {
-            "type": "string",
-            "maxLength": 150
-          },
-          "countryCode": {
-            "type": "string",
-            "pattern": "[A-Z]{2}"
-          },
-          "postalCode": {
-            "type": "string",
-            "maxLength": 20
-          },
-          "active": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      },
-      "InvitationRequest": {
-        "type": "object",
-        "required": [
-          "email"
-        ],
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "maxLength": 254
-          }
-        }
-      },
       "CertificateStatus": {
         "type": "object",
         "properties": {
@@ -6046,6 +5988,64 @@
           },
           "responseReadable": {
             "type": "boolean"
+          }
+        }
+      },
+      "AddressRequest": {
+        "type": "object",
+        "required": [
+          "label",
+          "address",
+          "countryCode",
+          "active",
+          "version"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "province": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "countryCode": {
+            "type": "string",
+            "pattern": "[A-Z]{2}"
+          },
+          "postalCode": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "InvitationRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
           }
         }
       }
