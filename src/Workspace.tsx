@@ -149,7 +149,8 @@ export function Workspace({
     properties: {
       ...Object.fromEntries(
         params
-          .filter((p) => !["page", "size", "branchId"].includes(p.name))
+          .filter((p) => !["page", "size", "branchId"].includes(p.name) &&
+            !(module.id === "sri" && op.operationId === "config" && p.name === "branch"))
           .map((p) => [p.name, p.schema]),
       ),
       ...Object.fromEntries(
@@ -161,7 +162,8 @@ export function Workspace({
     required: [
       ...params
         .filter(
-          (p) => p.required && !["page", "size", "branchId"].includes(p.name),
+          (p) => p.required && !["page", "size", "branchId"].includes(p.name) &&
+            !(module.id === "sri" && op.operationId === "config" && p.name === "branch"),
         )
         .map((p) => p.name),
       ...(bodySchema.required || []).filter(
@@ -240,7 +242,8 @@ export function Workspace({
     const search = new URLSearchParams();
     for (const p of params) {
       const value =
-        p.name === "branchId"
+        p.name === "branchId" ||
+        (module.id === "sri" && op.operationId === "config" && p.name === "branch")
           ? branch
           : p.name === "page"
             ? 0
