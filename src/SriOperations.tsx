@@ -1,7 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "./api/client";
-import { ErrorBox } from "./Workspace";
 
 type Invoice = {
   id: string;
@@ -33,6 +32,9 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const canQuerySRI = import.meta.env.VITE_ENABLE_SRI_TEST_NETWORK === "true";
 const canSubmitSRI = canQuerySRI && import.meta.env.VITE_ENABLE_SRI_TEST_SUBMIT === "true";
 const terminal = ["AUTHORIZED", "REJECTED"];
+function ErrorBox({ error }: { error: unknown }) {
+  return <div role="alert" className="error">{error instanceof Error ? error.message : "Error inesperado"}</div>;
+}
 
 export function SriOperations({
   company,
@@ -101,7 +103,7 @@ export function SriOperations({
     record.attempts === 0 && canSubmitSRI &&
     authorization === `EMITIR PRUEBAS ${record.accessKey}` && verified;
 
-  function chooseInvoice(event: React.FormEvent<HTMLFormElement>) {
+  function chooseInvoice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setNotice("");
