@@ -6,6 +6,7 @@ import { request, ApiError, session } from "./api/client";
 import { paths, resolve, label, money, today, type Schema } from "./model";
 import { allowed, type Module, type Action } from "./modules";
 import { SchemaForm } from "./Form";
+import { SriOperations } from "./SriOperations";
 export function ErrorBox({ error }: { error: unknown }) {
   return (
     <div className="error" role="alert">
@@ -228,6 +229,11 @@ export function Workspace({
       setError(new Error("No tienes permiso para esta operación."));
       return;
     }
+    if (module.id === "sri" && (op.operationId === "issue" || op.operationId === "config") &&
+        Number(v.environment) !== 1) {
+      setError(new Error("Solo se permite configurar o emitir en ambiente SRI de pruebas (1). Producción está bloqueada."));
+      return;
+    }
     let url = action.path
       .replace("{company}", encodeURIComponent(company))
       .replace("{companyId}", encodeURIComponent(company));
@@ -425,6 +431,9 @@ export function Workspace({
           <p>No tienes permiso para esta operación.</p>
         ) : multipart ? (
           <Certificate key={company} path={action.path.replace("{company}", company)} />
+        ) : module.id === "sri" && op.operationId === "process" ? (
+          <SriOperations key={company} company={company} branch={branch} permissions={permissions}
+            initialId={typeof selection.id === "string" ? selection.id : undefined} />
         ) : (
           <SchemaForm
             key={index + ":" + formEpoch + JSON.stringify(selection)}
