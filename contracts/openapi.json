@@ -208,6 +208,53 @@
             "description": "No Content"
           }
         }
+      },
+      "get": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "configuration",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "branch",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/companies/{company}/members/{user}/roles": {
@@ -3798,6 +3845,259 @@
           }
         }
       }
+    },
+    "/api/v1/companies/{company}/sri/certificate/status": {
+      "get": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "certificateStatus",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificateStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company}/sri/invoices/{id}/sign": {
+      "post": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "sign",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company}/sri/invoices/{id}/authorization-query": {
+      "post": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "queryAuthorization",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company}/sri/invoices/{id}/processing": {
+      "get": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "processing",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SriProcessing"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company}/sri/invoices/{id}/attempts": {
+      "get": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "attempts",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SriAttempt"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/companies/{company}/sri/invoices/{id}/ride.pdf": {
+      "get": {
+        "tags": [
+          "sri-controller"
+        ],
+        "operationId": "ridePdf",
+        "parameters": [
+          {
+            "name": "company",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3945,13 +4245,29 @@
             "type": "string",
             "minLength": 1,
             "pattern": "[0-9]{13}"
+          },
+          "fiscalProfile": {
+            "type": "string",
+            "enum": [
+              "GENERAL_NON_SPECIAL_NON_WITHHOLDING"
+            ]
+          },
+          "fiscalValidFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "fiscalValidTo": {
+            "type": "string",
+            "format": "date"
           }
         },
         "required": [
           "branchAddress",
           "emissionPoint",
           "matrixAddress",
-          "providerRuc"
+          "providerRuc",
+          "fiscalProfile",
+          "fiscalValidFrom"
         ]
       },
       "RoleRequest": {
@@ -5671,6 +5987,65 @@
             "type": "string",
             "format": "email",
             "maxLength": 254
+          }
+        }
+      },
+      "CertificateStatus": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured"
+        ]
+      },
+      "SriProcessing": {
+        "type": "object",
+        "properties": {
+          "initiatedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "initiatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorizationNumber": {
+            "type": "string"
+          },
+          "authorizedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SriAttempt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "messageCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "responseReadable": {
+            "type": "boolean"
           }
         }
       }
