@@ -52,3 +52,49 @@ Cierre local del sprint 6: aceptación completa aprobada el 16 de octubre y veri
 documentalmente el 18; 31 unitarias, 20 E2E con mocks y 6 E2E HTTP real. Cobertura de líneas
 80,86 %. CI de código aprobada. PR #1 continúa abierto, sin fusión. Las exclusiones
 del informe permanecen explícitas, incluida la aceptación oficial SRI.
+
+## Sprint 8 — Frontend SRI con controles de firma y autorización (20-10-2026)
+
+**Objetivo:** completar el recorrido de facturación electrónica de pruebas
+sin depender de la renovación del certificado real, ni enviar involuntariamente
+comprobantes al SRI. Incremento en el PR #2, apilado sobre el PR #1.
+
+Historias y entregables:
+
+- **FE-SRI-01:** seleccionar una factura existente por UUID en el contexto
+  empresa/sucursal, consultar estado, secuencia e intentos sin reemitir.
+- **FE-SRI-02:** firmar XML offline solo con estado `GENERATED` y
+  permisos `sri:write`, comprobando configuración de certificado cuando el
+  usuario tiene `sri:configure`; el backend valida siempre la firma.
+- **FE-SRI-03:** consultar autorización oficial solo si se habilita la red
+  de pruebas de modo explícito; descargas limitadas al estado del XML y
+  RIDE PDF únicamente para `AUTHORIZED`.
+- **FE-SRI-04:** transmisión de pruebas bloqueada por defecto.
+  Requiere ambas banderas locales, `SIGNED`, 0 intentos, checkbox
+  de revisión fiscal y texto `EMITIR PRUEBAS <clave>`. No permite
+  producción ni reintentos automáticos.
+- **FE-SRI-05:** alinear configuración fiscal frontend con backend V20,
+  exigir perfil y vigencia, asociarla a la sucursal seleccionada y
+  rechazar el ambiente 2 desde UI.
+- **FE-SRI-06:** traducir `CERTIFICATE_VALIDITY` sin exponer material
+  criptográfico; eliminar formularios multipart no protegidos.
+- **FE-SRI-07:** actualizar especificación OpenAPI normalizada y tipos
+  TypeScript mediante workflow acotado a rama de desarrollo; pruebas
+  de permisos, firma, ambiente, descarga y errores.
+- **FE-SRI-08:** actualizar matriz, instalación, criterios de aceptación,
+  documentación Scrum y accesibilidad del panel responsive.
+
+**Seguridad validada en código:** no se transmite SRI desde la UI con las
+banderas por defecto; el backend mantiene su propia barrera de red,
+entorno y permisos. La lectura y firma local no evitan revisar la
+integridad fiscal del XML ni sustituyen el certificado vigente.
+
+**Aceptación pendiente a registrar:** GitHub Actions debe aprobar
+contrato generado, ESLint, `tsc`, Vitest/coverage, build, auditoría y
+E2E con mocks. Aceptación HTTP real con backend V20:
+`./scripts/acceptance-full.ps1 -BackendPath ../facturacion-backend`
+en Windows, únicamente tras estabilizar la suite básica. La
+homologación real SRI y la firma de un comprobante con certificado
+legítimo siguen bloqueadas por vencimiento del certificado de prueba
+del propietario. No afirmar producción ni cierre completo del frontend.
+
