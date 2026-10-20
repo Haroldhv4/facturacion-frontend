@@ -53,6 +53,23 @@ documentalmente el 18; 31 unitarias, 20 E2E con mocks y 6 E2E HTTP real. Cobertu
 80,86 %. CI de código aprobada. PR #1 continúa abierto, sin fusión. Las exclusiones
 del informe permanecen explícitas, incluida la aceptación oficial SRI.
 
+**CI final Sprint 8:** workflow
+[Frontend quality #71](https://github.com/Haroldhv4/facturacion-frontend/actions/runs/39375751602)
+en la rama `feat/sri-certificate-one-time`, revisión `4a5802e`:
+**SUCCESS**. `npm ci`, normalización y diff OpenAPI, lint,
+typecheck, cobertura Vitest (**44/44 tests PASS**, 7 archivos,
+**80,30 % líneas**), build, `npm audit --audit-level=moderate`
+(**0 vulnerabilidades**) y Playwright interceptado (**20/20 PASS**,
+escritorio/móvil) todos aprobados. En el ciclo se corrigieron
+pruebas de contrato especializado, bloqueo visual por contexto
+inválido y selección del archivo PKCS12 desde `input.files`.
+
+**Todavía pendiente:** ejecutar aceptación de HTTP real aislado con
+backend V20 y revisar manualmente las pantallas de administrador,
+operador y negocio. No se ha ejecutado un envío SRI oficial ni una
+firma con un PKCS12 vigente. El PR #2 se mantiene en borrador y
+apilado sobre PR #1.
+
 ## Sprint 8 — Frontend SRI con controles de firma y autorización (20-10-2026)
 
 **Objetivo:** completar el recorrido de facturación electrónica de pruebas
