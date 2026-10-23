@@ -93,7 +93,7 @@ const definitions: [string, string, string, string, string, string[]][] = [
     "sri",
     "Facturación SRI",
     "Finanzas",
-    "Emisión, seguimiento y descarga de comprobantes.",
+    "Emisión de pruebas, firma offline, seguimiento y descarga autorizada.",
     "sri",
     [
       "list_1",
@@ -209,7 +209,7 @@ const names: Record<string, string> = {
   list_1: "Consultar facturas",
   issue: "Generar factura",
   get_3: "Detalle de factura",
-  process: "Procesar / consultar SRI",
+  process: "Firma y seguimiento SRI",
   artifact: "Descargar XML",
   ride: "Descargar RIDE",
   config: "Configurar emisión",
@@ -264,9 +264,11 @@ export const modules: Module[] = definitions.map(
             )
               d = "branch";
             const permission =
-              opId === "createCompany" || !d
-                ? undefined
-                : `${d}:${d === "user" ? "manage" : method === "get" ? (opId === "settings" ? "write" : "read") : "write"}`;
+              (opId === "certificate" || opId === "config") && d === "sri"
+                ? "sri:configure"
+                : opId === "createCompany" || !d
+                  ? undefined
+                  : `${d}:${d === "user" ? "manage" : method === "get" ? (opId === "settings" ? "write" : "read") : "write"}`;
             return { title: names[opId] || opId, path, method, permission };
           }
       throw new Error(opId);

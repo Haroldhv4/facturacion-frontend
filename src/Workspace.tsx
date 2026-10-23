@@ -6,6 +6,7 @@ import { request, ApiError, session } from "./api/client";
 import { paths, resolve, label, money, today, type Schema } from "./model";
 import { allowed, type Module, type Action } from "./modules";
 import { SchemaForm } from "./Form";
+import { SriOperations } from "./SriOperations";
 export function ErrorBox({ error }: { error: unknown }) {
   return (
     <div className="error" role="alert">
@@ -148,7 +149,8 @@ export function Workspace({
     properties: {
       ...Object.fromEntries(
         params
-          .filter((p) => !["page", "size", "branchId"].includes(p.name))
+          .filter((p) => !["page", "size", "branchId"].includes(p.name) &&
+            !(module.id === "sri" && op.operationId === "config" && p.name === "branch"))
           .map((p) => [p.name, p.schema]),
       ),
       ...Object.fromEntries(
@@ -160,7 +162,8 @@ export function Workspace({
     required: [
       ...params
         .filter(
-          (p) => p.required && !["page", "size", "branchId"].includes(p.name),
+          (p) => p.required && !["page", "size", "branchId"].includes(p.name) &&
+            !(module.id === "sri" && op.operationId === "config" && p.name === "branch"),
         )
         .map((p) => p.name),
       ...(bodySchema.required || []).filter(
@@ -228,13 +231,19 @@ export function Workspace({
       setError(new Error("No tienes permiso para esta operación."));
       return;
     }
+    if (module.id === "sri" && (op.operationId === "issue" || op.operationId === "config") &&
+        Number(v.environment) !== 1) {
+      setError(new Error("Solo se permite configurar o emitir en ambiente SRI de pruebas (1). Producción está bloqueada."));
+      return;
+    }
     let url = action.path
       .replace("{company}", encodeURIComponent(company))
       .replace("{companyId}", encodeURIComponent(company));
     const search = new URLSearchParams();
     for (const p of params) {
       const value =
-        p.name === "branchId"
+        p.name === "branchId" ||
+        (module.id === "sri" && op.operationId === "config" && p.name === "branch")
           ? branch
           : p.name === "page"
             ? 0
@@ -424,7 +433,10 @@ export function Workspace({
         {!accessible(action) ? (
           <p>No tienes permiso para esta operación.</p>
         ) : multipart ? (
-          <Certificate path={action.path.replace("{company}", company)} />
+          <Certificate key={company} path={action.path.replace("{company}", company)} />
+        ) : module.id === "sri" && op.operationId === "process" ? (
+          <SriOperations key={company} company={company} branch={branch} permissions={permissions}
+            initialId={typeof selection.id === "string" ? selection.id : undefined} />
         ) : (
           <SchemaForm
             key={index + ":" + formEpoch + JSON.stringify(selection)}
@@ -559,62 +571,113 @@ export function Workspace({
     </ReferenceContext.Provider>
   );
 }
-function Certificate({ path }: { path: string }) {
+export function Certificate({ path }: { path: string }) {
   const [error, setError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [replaceExisting, setReplaceExisting] = useState(false);
   const uploadLock = useRef(false);
+  const status = useQuery({
+    queryKey: ["sri-certificate-status", path],
+    queryFn: ({ signal }) =>
+      request<{ configured: boolean }>(path + "/status", { signal }),
+    enabled: !!path && !path.includes("{"),
+    retry: false,
+  });
+  const configured = status.data?.configured === true;
   return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (uploadLock.current) return;
-        setError(undefined);
-        setDone(false);
-        const form = e.currentTarget;
-        const data = new FormData(form);
-        const file = data.get("file") as File;
-        if (!file?.size || file.size > 1_000_000) {
-          setError(new Error("El certificado debe pesar entre 1 byte y 1 MB."));
-          return;
-        }
-        if (location.protocol !== "https:") {
-          setError(new Error("La carga del certificado requiere HTTPS."));
-          return;
-        }
-        uploadLock.current = true;
-        setBusy(true);
-        try {
-          await request(path, { method: "PUT", body: data });
-          form.reset();
-          setDone(true);
-        } catch (err) {
-          setError(err);
-        } finally {
-          uploadLock.current = false;
-          setBusy(false);
-        }
-      }}
-    >
-      <label className="field">
-        Certificado PKCS12
-        <input type="file" name="file" accept=".p12,.pfx" required />
-      </label>
-      <label className="field">
-        Contraseña del certificado
-        <input
-          type="password"
-          name="password"
-          required
-          maxLength={256}
-          autoComplete="off"
-        />
-      </label>
-      <button className="primary" disabled={busy}>
-        Cargar certificado
-      </button>
-      {error != null && <ErrorBox error={error} />}
-      <p role="status">{done ? "Certificado recibido por el backend." : ""}</p>
-    </form>
+    <div>
+      <p className="hint">
+        Cada empresa carga su archivo .p12 y contraseña solo una vez.
+        El backend los almacena cifrados para firmar futuras facturas.
+        El certificado no se almacena en el navegador.
+      </p>
+      {status.isPending ? (
+        <p role="status">Comprobando certificado de la empresa…</p>
+      ) : status.isError ? (
+        <>
+          <ErrorBox error={status.error} />
+          <p>No se puede subir ni reemplazar un certificado sin verificar antes su estado.</p>
+          <button type="button" onClick={() => void status.refetch()}>
+            Volver a comprobar
+          </button>
+        </>
+      ) : (
+        <p role="status">
+          {configured
+            ? "Certificado configurado para esta empresa. Las siguientes facturas reutilizarán la firma guardada."
+            : "Esta empresa todavía no tiene un certificado configurado."}
+        </p>
+      )}
+      {configured && (
+        <label className="field">
+          <input
+            type="checkbox"
+            checked={replaceExisting}
+            disabled={busy}
+            onChange={(e) => setReplaceExisting(e.target.checked)}
+          />
+          Sustituir el certificado existente (solo si hubo renovación o cambio autorizado)
+        </label>
+      )}
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (uploadLock.current || status.isPending || status.isError) return;
+          setError(undefined);
+          setDone(false);
+          if (configured && !replaceExisting) {
+            setError(new Error("Confirma que deseas sustituir el certificado existente."));
+            return;
+          }
+          const form = e.currentTarget;
+          const file = (form.querySelector('input[name="file"]') as HTMLInputElement | null)
+            ?.files?.[0];
+          if (!file || !file.size || file.size > 1_000_000 ||
+            !/\.(p12|pfx)$/i.test(file.name)) {
+            setError(new Error("Selecciona un archivo .p12 o .pfx de máximo 1 MB."));
+            return;
+          }
+          const loopback = location.protocol === "http:" &&
+            ["localhost", "127.0.0.1"].includes(location.hostname);
+          if (location.protocol !== "https:" && !loopback) {
+            setError(new Error("La carga requiere HTTPS, excepto en localhost."));
+            return;
+          }
+          const data = new FormData(form);
+          data.set("file", file, file.name);
+          uploadLock.current = true;
+          setBusy(true);
+          try {
+            await request(path, { method: "PUT", body: data });
+            form.reset();
+            setDone(true);
+            setReplaceExisting(false);
+            await status.refetch();
+          } catch (err) {
+            setError(err);
+          } finally {
+            uploadLock.current = false;
+            setBusy(false);
+          }
+        }}
+      >
+        <label className="field">
+          Certificado PKCS12 (.p12 o .pfx)
+          <input type="file" name="file" accept=".p12,.pfx" required
+            disabled={busy || status.isPending || status.isError || (configured && !replaceExisting)} />
+        </label>
+        <label className="field">
+          Contraseña del certificado
+          <input type="password" name="password" required maxLength={256}
+            autoComplete="off" disabled={busy || status.isPending || status.isError || (configured && !replaceExisting)} />
+        </label>
+        <button className="primary" disabled={busy || status.isPending || status.isError || (configured && !replaceExisting)}>
+          {busy ? "Protegiendo certificado…" : configured ? "Reemplazar certificado" : "Guardar certificado cifrado"}
+        </button>
+        {error != null && <ErrorBox error={error} />}
+        <p role="status">{done ? "Certificado guardado por el backend. No necesitas subirlo para las próximas facturas." : ""}</p>
+      </form>
+    </div>
   );
 }

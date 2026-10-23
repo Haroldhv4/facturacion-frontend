@@ -72,6 +72,28 @@ describe("sesión y cliente HTTP", () => {
     ).rejects.toMatchObject({ status: 409 });
     expect(f).toHaveBeenCalledTimes(1);
   });
+  it("explica vigencia de PKCS12 sin leer ni revelar la respuesta criptográfica", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ message: "Signing certificate could not be validated" }), {
+        status: 400,
+        headers: { "X-Sri-Certificate-Stage": "CERTIFICATE_VALIDITY" },
+      }),
+    ));
+    await expect(request("/api/v1/companies/example/sri/certificate", { method: "PUT" }))
+      .rejects.toMatchObject({
+        status: 400,
+        certificateStage: "CERTIFICATE_VALIDITY",
+        message: expect.stringContaining("vencido"),
+      });
+  });
+  it("ignora diagnósticos no incluidos en la lista blanca", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ message: "Error" }), {
+        status: 400, headers: { "X-Sri-Certificate-Stage": "PASSWORD_MATERIAL" },
+      }),
+    ));
+    await expect(request("/cert")).rejects.toMatchObject({ certificateStage: null });
+  });
   it("acepta 204 sin intentar leer JSON", async () => {
     vi.stubGlobal(
       "fetch",

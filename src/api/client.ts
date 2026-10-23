@@ -5,6 +5,7 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public fields: Record<string, string> = {},
+    public certificateStage: string | null = null,
   ) {
     super(message);
   }
@@ -44,9 +45,17 @@ async function decode(r: Response) {
   } catch {
     data = {};
   }
+  const candidate = r.headers.get("X-Sri-Certificate-Stage");
+  const stages = [
+    "PKCS12_OPEN", "SIGNING_KEY", "CERTIFICATE_VALIDITY",
+    "CERTIFICATE_CHAIN", "KEY_ALGORITHM", "XML_SIGNATURE", "SIGNATURE_SELF_CHECK",
+  ];
+  const certificateStage = candidate && stages.includes(candidate) ? candidate : null;
   throw new ApiError(
     r.status,
-    data.message ||
+    certificateStage === "CERTIFICATE_VALIDITY"
+      ? "El certificado electrónico está vencido o fuera de su período de vigencia. Comprueba las fechas en tu equipo y renueva la firma si corresponde."
+      : data.message ||
       (
         {
           401: "La sesión expiró. Inicia sesión.",
@@ -56,6 +65,7 @@ async function decode(r: Response) {
       )[r.status] ||
       "No se pudo completar la solicitud.",
     data.fieldErrors || {},
+    certificateStage,
   );
 }
 async function refresh() {

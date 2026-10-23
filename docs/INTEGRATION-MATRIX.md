@@ -88,3 +88,26 @@ Backend: c50c3f99a00fe1d48f931d255d356355b720e445. Generada del contrato normali
 62 rutas; 80 operaciones. Login/refresh/logout y me/companies viven en el shell/cliente. Las demás operaciones están registradas en los módulos.
 
 No existen endpoints de recuperación por correo; no se inventan. Listas con page=0 y size=20, máximo backend 100. Consultas de reportes necesitan branchId/kind/from/to. Mutaciones con requestId conservan clave durante reintentos. Errores 400/401/403/404/409 se presentan sin convertirlos en resultados exitosos.
+
+## Extensión SRI V20 y consola Sprint 8
+
+El contrato base en la matriz anterior corresponde al snapshot histórico
+del backend; las siguientes rutas adicionales se sincronizaron con
+`facturacion-backend`, rama `feat/certification-local-wizard`.
+No declara homologación SRI:
+
+| UI / función | Método | Ruta | Permiso |
+| --- | --- | --- | --- |
+| Estado de certificado | GET | `/api/v1/companies/{company}/sri/certificate/status` | sri:configure |
+| Configuración fiscal de sucursal | GET | `/api/v1/companies/{company}/sri/branches/{branch}/configuration` | sri:read |
+| Firmar factura existente | POST | `/api/v1/companies/{company}/sri/invoices/{id}/sign` | sri:write |
+| Consultar autorización | POST | `/api/v1/companies/{company}/sri/invoices/{id}/authorization-query` | sri:write |
+| Metadatos de autorización | GET | `/api/v1/companies/{company}/sri/invoices/{id}/processing` | sri:read |
+| Intentos de procesamiento | GET | `/api/v1/companies/{company}/sri/invoices/{id}/attempts` | sri:read |
+| RIDE PDF autorizado | GET | `/api/v1/companies/{company}/sri/invoices/{id}/ride.pdf` | sri:read |
+
+`process` continúa existiendo en backend, pero en frontend solo se
+presenta mediante la consola segura con habilitación opt-in en pruebas.
+La estructura `Config` ahora exige `fiscalProfile` y
+`fiscalValidFrom`. Los artefactos `GENERATED`, `SIGNED` y
+`AUTHORIZATION` usan la ruta previa y controles por estado.

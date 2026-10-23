@@ -839,3 +839,31 @@ td button {
     flex-wrap: wrap;
   }
 }
+
+/* Consola específica SRI: legible, responsive y sin acciones destructivas implícitas. */
+.sri-console { display: grid; gap: 16px; }
+.sri-console-search { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.sri-console-search .field { flex: 1 1 260px; }
+.sri-console-search input { width: 100%; }
+.sri-console-summary {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px; margin: 0;
+}
+.sri-console-summary > div {
+  min-width: 0; padding: 16px; border-radius: 10px;
+  background: var(--surface, #fff); border: 1px solid var(--border, #d8e2df);
+}
+.sri-console-summary dt { font-size: 11px; color: #52685b; margin-bottom: 8px; }
+.sri-console-summary dd { margin: 0; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.sri-console-summary .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+.sri-console-toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.sri-console-history { padding: 18px; border: 1px solid var(--border); border-radius: 10px; }
+.sri-console-history h3 { margin: 0 0 12px; }
+.sri-console-submit { margin: 0; }
+.sri-console-submit .field { width: 100%; }
+.sri-console-submit .field input { width: 100%; }
+.dark .sri-console-summary dt { color: #bad0b7; }
+.dark .sri-console-summary > div { background: #263e30; }
+@media (max-width: 760px) {
+  .sri-console-search > button, .sri-console-toolbar > button { flex: 1 1 auto; }
+}
